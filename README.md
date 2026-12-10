@@ -27,6 +27,16 @@ The card uses German when Home Assistant is set to German and English otherwise.
 - The SMLIGHT integration must already provide the status, update and button entities. The card does not connect to the device itself.
 - The default entity IDs are examples and must match your installation.
 
+### Installation
+
+1. Open the card in the Marketplace and install it:
+
+   [![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeGiBue&repository=home-assistant-slzb-card&category=plugin)
+
+   Without the button: go to Settings → Marketplace and search for "SLZB Card". Before Home Assistant 2026.11 the same button opens HACS.
+2. Reload the browser. The Marketplace adds the dashboard resource itself. If you manage resources in YAML, add the line shown in the install dialog.
+3. Edit the dashboard, select "Add card" and choose "SLZB Card".
+
 Independent community project with no affiliation to SMLIGHT or Home Assistant. Brand and product names belong to their respective owners. License: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-slzb-card/blob/main/LICENSE).
 
 ## Deutsch
@@ -51,5 +61,15 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Karte auf Deutsch. Son
 
 - Die SMLIGHT-Integration muss die Status-, Update- und Button-Entitäten bereitstellen. Die Karte verbindet sich nicht selbst mit dem Gerät.
 - Die voreingestellten Entity-IDs sind Beispiele und müssen zur eigenen Installation passen.
+
+### Installation
+
+1. Karte im Marketplace öffnen und installieren:
+
+   [![Im Marketplace öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeGiBue&repository=home-assistant-slzb-card&category=plugin)
+
+   Ohne Button: Einstellungen → Marketplace, nach „SLZB Card“ suchen. Vor Home Assistant 2026.11 führt derselbe Button zu HACS.
+2. Browser neu laden. Die Dashboard-Ressource trägt der Marketplace selbst ein. Wer Ressourcen in YAML pflegt, ergänzt die Zeile aus dem Installationsdialog.
+3. Dashboard bearbeiten, „Karte hinzufügen“ und „SLZB Card“ wählen.
 
 Unabhängiges Community-Projekt ohne Verbindung zu SMLIGHT oder Home Assistant. Marken und Produktnamen gehören ihren jeweiligen Rechteinhabern. Lizenz: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-slzb-card/blob/main/LICENSE).
