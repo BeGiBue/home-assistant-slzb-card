@@ -257,7 +257,7 @@ const SLZB_I18N={
     "unavailable": "indisponível",
     "installing": "A instalar …",
     "update_available": "Atualização disponível",
-    "update": "Atualizar",
+    "update": "Nova",
     "up_to_date": "Atualizado",
     "restart_title": "Reiniciar {label}",
     "restart": "Reiniciar",
