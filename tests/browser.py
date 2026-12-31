@@ -116,6 +116,9 @@ async () => {
     set(s);
     check('Bestätigung bleibt bei eintreffenden Werten stehen', q(card, '[data-part="r-zigbee"]') === btn && btn.classList.contains('arm'));
     btn.click();
+    check('Doppeltipp löst nichts aus', calls.length === 0 && btn.classList.contains('arm'));
+    await turn(650);
+    btn.click();
     check('Zweites Tippen sendet genau einen Aufruf an die richtige Entität',
       calls.length === 1 && calls[0][0] === 'button' && calls[0][1] === 'press' && calls[0][2].entity_id === 'button.slzb_mrw10u_zigbee_neustart' && btn.classList.contains('sent'));
     const {card: c2, calls: calls2} = fixture({config: {confirm_actions: false}});
@@ -130,6 +133,7 @@ async () => {
     s['button.slzb_mrw10u_kern_neustart'] = st('unavailable');
     s['update.slzb_mrw10u_core_firmware'] = st('unavailable');
     delete s['sensor.slzb_mrw10u_firmware_kanal'];
+    card.setConfig({channel_entity: 'sensor.slzb_mrw10u_firmware_kanal'});
     set(s);
     const btn = q(card, '[data-part="r-core"]');
     btn.click();
@@ -138,6 +142,35 @@ async () => {
     check('Fehlende Entität wird als „nicht gefunden" gezeigt', text(card, '[data-part="t-channel_entity"] b') === 'nicht gefunden');
     set(baseStates());
     check('Button wird wieder freigegeben', !q(card, '[data-part="r-core"]').disabled && text(card, '[data-part="f-core"] .pill') === 'Aktuell');
+  }
+
+  // ---- Voreingestellte Entitäten nur, wenn es sie gibt ----
+  {
+    const {card} = fixture({states: {}});
+    check('Ohne Entitäten: Hinweis statt leerer Zeilen', !q(card, '[data-part], .sec') && text(card, '.setup') === SLZB_I18N.de.setup);
+    card.hass = {...card.hass, entities: {'update.slzb_mrw10u_core_firmware': {}}};
+    check('Startphase: Vorgabe ist nur im Register bekannt, Zeile erscheint', qa(card, '[data-part]').length === 1 && !!q(card, '[data-part="f-core"]') && !q(card, '.setup'));
+    const s = baseStates();
+    delete s['update.slzb_mrw10u_z_wave_firmware']; delete s['button.slzb_mrw10u_z_wave_neustart'];
+    delete s['button.slzb_mrw10u_zigbee_neustart']; delete s['update.slzb_mrw10u_core_firmware'];
+    const part = fixture({states: s}).card;
+    const w = (sel) => q(part, sel).getBoundingClientRect().width;
+    check('Gerät ohne Z-Wave: Zeile entfällt', !q(part, '[data-part="f-zwave"], [data-part="r-zwave"]') && qa(part, '.fw').length === 2);
+    check('Nur Update oder nur Neustart: Zeile bleibt, ohne leere Angaben', !q(part, '[data-part="r-zigbee"]') && Math.abs(w('[data-part="f-zigbee"]') - w('.fws')) < 2 && !!q(part, '[data-part="r-core"]') && !q(part, '[data-part="f-core"] .pill'));
+    const Card = customElements.get('slzb-card'), n = (x) => Object.keys(x).filter((k) => k.endsWith('_entity')).length;
+    check('Neue Karte: nur vorhandene Entitäten', n(Card.getStubConfig()) === 0 && n(Card.getStubConfig({states: baseStates()})) === 10 && Card.getStubConfig().confirm_actions === true);
+    const I = SLZB_I18N, keys = Object.keys(I.en).join();
+    check('Alle Sprachen haben dieselben Texte, keiner ist leer', Object.keys(I).sort().join() === 'de,en,es,fr,it,pt,uk' && Object.values(I).every((t) => Object.keys(t).join() === keys && Object.values(t).every((v) => v.trim())));
+    const label = (language) => text(fixture({language}).card, '.sec span');
+    check('Regionale Varianten nutzen die Grundsprache, andere Englisch', label('pt-BR') === I.pt.s_firmware && label('es-419') === I.es.s_firmware && label('nl') === I.en.s_firmware);
+    for (const language of Object.keys(I)) for (const width of [300, 350, 800]) {
+      const {card} = fixture({width, language}), bad = [];
+      const look = () => { const r = q(card, 'ha-card').getBoundingClientRect();
+        bad.push(...qa(card, '.at small, .at b, .pill b, .rl, .sec span').filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > r.right).map((e) => e.textContent)); };
+      await frames(); look();
+      q(card, '[data-part="r-core"]').click(); await frames(); look();
+      check(`${language}, ${width} px: Texte passen` + (bad.length ? ': ' + [...new Set(bad)].join(' | ') : ''), bad.length === 0);
+    }
   }
 
   // ---- Installation mit Fortschritt ----
@@ -216,12 +249,12 @@ async () => {
       seen.join() === ['14px', '14px', '14px', '14px', '15px', '15px', '14px'].join());
   }
   // Lange Status-Texte bei schmaler Card: Die Namen der Firmware-Zeilen bleiben lesbar, die Pill gibt nach
-  for (const language of ['de', 'en']) for (const width of [280, 292, 304, 320, 335, 350]) {
+  for (const language of Object.keys(SLZB_I18N)) for (const width of [280, 292, 304, 320, 335, 350]) {
     const s = baseStates();
     s['update.slzb_mrw10u_core_firmware'] = st('unavailable');
     delete s['update.slzb_mrw10u_z_wave_firmware'];
     s['update.slzb_mrw10u_zigbee_firmware'] = st('on', {installed_version: '20250321', latest_version: '20250623-beta.12345'});
-    const {card} = fixture({width, language, states: s});
+    const {card} = fixture({width, language, states: s, config: {zwave_update_entity: 'update.slzb_mrw10u_z_wave_firmware'}});
     await frames();
     const names = qa(card, '.fwmain .at > b'), hc = q(card, 'ha-card').getBoundingClientRect();
     const full = names.every((el) => el.scrollWidth <= el.clientWidth + 1 && el.clientWidth > 20);
@@ -326,7 +359,7 @@ def main():
         page = browser.new_page(viewport={"width": 1200, "height": 1000})
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_content(PAGE)
-        page.add_script_tag(content=source)
+        page.add_script_tag(content=source.replace("const SLZB_I18N=", "const SLZB_I18N=window.SLZB_I18N=", 1))
         results = page.evaluate(TEST_JS)
         results.append({"name": "keine JavaScript-Fehler", "pass": not errors})
         if "--preview" in sys.argv:

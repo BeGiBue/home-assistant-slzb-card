@@ -1,12 +1,13 @@
 /*
  * SLZB Card – Übersichtskarte für den SMLIGHT SLZB-MRW10U (Zigbee / Z-Wave / Thread, PoE)
- * Version 2.2.1
+ * Version 2.3.0
  * Ein einzelnes JavaScript-File, kein Build nötig. Stil angelehnt an die NAS-Card,
  * der Code ist komplett eigenständig geschrieben.
  */
 
-const SLZB_VERSION = "2.2.1";
+const SLZB_VERSION = "2.3.0";
 
+const SLZB_ARM_DELAY = 600; // Mindestabstand zwischen erstem und bestätigendem Tipp (ms)
 const SLZB_DEFAULTS = {
   title: "SLZB-MRW10U",
   subtitle: "Zigbee · Z-Wave · Thread",
@@ -27,7 +28,7 @@ const SLZB_DEFAULTS = {
   zwave_restart_entity: "button.slzb_mrw10u_z_wave_neustart",
 };
 
-// Language: German when Home Assistant uses German, otherwise English.
+// Language: follows Home Assistant, regional variants use the base language, all others English.
 const SLZB_I18N={
   "en": {
     "l_title": "Title",
@@ -66,7 +67,8 @@ const SLZB_I18N={
     "mode": "Mode",
     "channel": "Firmware channel",
     "radio": "Radio protocol",
-    "description": "Overview for the SMLIGHT SLZB-MRW10U (connection, firmware, restart)"
+    "description": "Overview for the SMLIGHT SLZB-MRW10U (connection, firmware, restart)",
+    "setup": "Select the entities of your SLZB device in the card settings."
   },
   "de": {
     "l_title": "Titel",
@@ -104,11 +106,212 @@ const SLZB_I18N={
     "connection": "Verbindung",
     "mode": "Modus",
     "channel": "Firmware-Kanal",
-    "radio": "Funkstandard",
-    "description": "Übersicht für den SMLIGHT SLZB-MRW10U (Verbindung, Firmware, Neustart)"
+    "radio": "Funk\u00adstandard",
+    "description": "Übersicht für den SMLIGHT SLZB-MRW10U (Verbindung, Firmware, Neustart)",
+    "setup": "Wähle die Entitäten deines SLZB-Geräts in den Karteneinstellungen aus."
+  },
+  "es": {
+    "l_title": "Título",
+    "l_subtitle": "Subtítulo",
+    "l_show_image": "Mostrar imagen del dispositivo",
+    "l_image_url": "URL de imagen propia (vacío = imagen incluida)",
+    "l_image_mode": "Posición de la imagen",
+    "l_image_opacity": "Opacidad de la imagen (solo fondo)",
+    "l_confirm_actions": "Confirmar el reinicio con un segundo toque",
+    "l_connection_entity": "Conexión (sensor binario)",
+    "l_mode_entity": "Modo de conexión",
+    "l_channel_entity": "Canal de firmware",
+    "l_zigbee_type_entity": "Protocolo de radio (tipo de Zigbee)",
+    "l_core_update_entity": "Core: actualización",
+    "l_core_restart_entity": "Core: botón de reinicio",
+    "l_zigbee_update_entity": "Zigbee: actualización",
+    "l_zigbee_restart_entity": "Zigbee: botón de reinicio",
+    "l_zwave_update_entity": "Z-Wave: actualización",
+    "l_zwave_restart_entity": "Z-Wave: botón de reinicio",
+    "s_general": "General",
+    "s_connection": "Conexión",
+    "s_firmware": "Firmware y reinicio",
+    "o_background": "Fondo (arriba a la derecha)",
+    "o_inline": "Junto al título",
+    "not_found": "no encontrado",
+    "unavailable": "no disponible",
+    "installing": "Instalando …",
+    "update_available": "Actualización disponible",
+    "update": "Nueva",
+    "up_to_date": "Al día",
+    "restart_title": "Reiniciar {label}",
+    "restart": "Reiniciar",
+    "tap_again": "Otra vez",
+    "sent": "Enviado",
+    "connection": "Conexión",
+    "mode": "Modo",
+    "channel": "Canal de firmware",
+    "radio": "Protocolo",
+    "description": "Resumen del SMLIGHT SLZB-MRW10U (conexión, firmware, reinicio)",
+    "setup": "Selecciona las entidades de tu dispositivo SLZB en los ajustes de la tarjeta."
+  },
+  "fr": {
+    "l_title": "Titre",
+    "l_subtitle": "Sous-titre",
+    "l_show_image": "Afficher l'image de l'appareil",
+    "l_image_url": "URL d'une image personnalisée (vide = image fournie)",
+    "l_image_mode": "Position de l'image",
+    "l_image_opacity": "Opacité de l'image (arrière-plan uniquement)",
+    "l_confirm_actions": "Confirmer le redémarrage par un second appui",
+    "l_connection_entity": "Connexion (capteur binaire)",
+    "l_mode_entity": "Mode de connexion",
+    "l_channel_entity": "Canal du firmware",
+    "l_zigbee_type_entity": "Protocole radio (type Zigbee)",
+    "l_core_update_entity": "Core : mise à jour",
+    "l_core_restart_entity": "Core : bouton de redémarrage",
+    "l_zigbee_update_entity": "Zigbee : mise à jour",
+    "l_zigbee_restart_entity": "Zigbee : bouton de redémarrage",
+    "l_zwave_update_entity": "Z-Wave : mise à jour",
+    "l_zwave_restart_entity": "Z-Wave : bouton de redémarrage",
+    "s_general": "Général",
+    "s_connection": "Connexion",
+    "s_firmware": "Firmware et redémarrage",
+    "o_background": "Arrière-plan (en haut à droite)",
+    "o_inline": "À côté du titre",
+    "not_found": "introuvable",
+    "unavailable": "indisponible",
+    "installing": "Installation …",
+    "update_available": "Mise à jour disponible",
+    "update": "MàJ",
+    "up_to_date": "À jour",
+    "restart_title": "Redémarrer {label}",
+    "restart": "Relancer",
+    "tap_again": "Encore",
+    "sent": "Envoyé",
+    "connection": "Connexion",
+    "mode": "Mode",
+    "channel": "Canal du firmware",
+    "radio": "Protocole",
+    "description": "Aperçu du SMLIGHT SLZB-MRW10U (connexion, firmware, redémarrage)",
+    "setup": "Sélectionnez les entités de votre appareil SLZB dans les paramètres de la carte."
+  },
+  "it": {
+    "l_title": "Titolo",
+    "l_subtitle": "Sottotitolo",
+    "l_show_image": "Mostra immagine del dispositivo",
+    "l_image_url": "URL immagine personalizzata (vuoto = immagine inclusa)",
+    "l_image_mode": "Posizione dell'immagine",
+    "l_image_opacity": "Opacità dell'immagine (solo sfondo)",
+    "l_confirm_actions": "Conferma il riavvio con un secondo tocco",
+    "l_connection_entity": "Connessione (sensore binario)",
+    "l_mode_entity": "Modalità di connessione",
+    "l_channel_entity": "Canale firmware",
+    "l_zigbee_type_entity": "Protocollo radio (tipo Zigbee)",
+    "l_core_update_entity": "Core: aggiornamento",
+    "l_core_restart_entity": "Core: pulsante di riavvio",
+    "l_zigbee_update_entity": "Zigbee: aggiornamento",
+    "l_zigbee_restart_entity": "Zigbee: pulsante di riavvio",
+    "l_zwave_update_entity": "Z-Wave: aggiornamento",
+    "l_zwave_restart_entity": "Z-Wave: pulsante di riavvio",
+    "s_general": "Generale",
+    "s_connection": "Connessione",
+    "s_firmware": "Firmware e riavvio",
+    "o_background": "Sfondo (in alto a destra)",
+    "o_inline": "Accanto al titolo",
+    "not_found": "non trovato",
+    "unavailable": "non disponibile",
+    "installing": "Installazione …",
+    "update_available": "Aggiornamento disponibile",
+    "update": "Nuova",
+    "up_to_date": "Aggiornato",
+    "restart_title": "Riavvia {label}",
+    "restart": "Riavvia",
+    "tap_again": "Ancora",
+    "sent": "Inviato",
+    "connection": "Connessione",
+    "mode": "Modalità",
+    "channel": "Canale firmware",
+    "radio": "Protocollo",
+    "description": "Panoramica dello SMLIGHT SLZB-MRW10U (connessione, firmware, riavvio)",
+    "setup": "Seleziona le entità del tuo dispositivo SLZB nelle impostazioni della scheda."
+  },
+  "pt": {
+    "l_title": "Título",
+    "l_subtitle": "Subtítulo",
+    "l_show_image": "Mostrar imagem do dispositivo",
+    "l_image_url": "URL de imagem própria (vazio = imagem incluída)",
+    "l_image_mode": "Posição da imagem",
+    "l_image_opacity": "Opacidade da imagem (apenas fundo)",
+    "l_confirm_actions": "Confirmar o reinício com um segundo toque",
+    "l_connection_entity": "Ligação (sensor binário)",
+    "l_mode_entity": "Modo de ligação",
+    "l_channel_entity": "Canal do firmware",
+    "l_zigbee_type_entity": "Protocolo de rádio (tipo Zigbee)",
+    "l_core_update_entity": "Core: atualização",
+    "l_core_restart_entity": "Core: botão de reinício",
+    "l_zigbee_update_entity": "Zigbee: atualização",
+    "l_zigbee_restart_entity": "Zigbee: botão de reinício",
+    "l_zwave_update_entity": "Z-Wave: atualização",
+    "l_zwave_restart_entity": "Z-Wave: botão de reinício",
+    "s_general": "Geral",
+    "s_connection": "Ligação",
+    "s_firmware": "Firmware e reinício",
+    "o_background": "Fundo (canto superior direito)",
+    "o_inline": "Ao lado do título",
+    "not_found": "não encontrado",
+    "unavailable": "indisponível",
+    "installing": "A instalar …",
+    "update_available": "Atualização disponível",
+    "update": "Nova",
+    "up_to_date": "Atualizado",
+    "restart_title": "Reiniciar {label}",
+    "restart": "Reiniciar",
+    "tap_again": "De novo",
+    "sent": "Enviado",
+    "connection": "Ligação",
+    "mode": "Modo",
+    "channel": "Canal do firmware",
+    "radio": "Protocolo",
+    "description": "Resumo do SMLIGHT SLZB-MRW10U (ligação, firmware, reinício)",
+    "setup": "Selecione as entidades do seu dispositivo SLZB nas definições do cartão."
+  },
+  "uk": {
+    "l_title": "Заголовок",
+    "l_subtitle": "Підзаголовок",
+    "l_show_image": "Показувати зображення пристрою",
+    "l_image_url": "URL власного зображення (порожньо = вбудоване)",
+    "l_image_mode": "Розташування зображення",
+    "l_image_opacity": "Непрозорість зображення (лише тло)",
+    "l_confirm_actions": "Підтверджувати перезапуск другим натисканням",
+    "l_connection_entity": "З'єднання (бінарний датчик)",
+    "l_mode_entity": "Режим з'єднання",
+    "l_channel_entity": "Канал прошивки",
+    "l_zigbee_type_entity": "Радіопротокол (тип Zigbee)",
+    "l_core_update_entity": "Core: оновлення",
+    "l_core_restart_entity": "Core: кнопка перезапуску",
+    "l_zigbee_update_entity": "Zigbee: оновлення",
+    "l_zigbee_restart_entity": "Zigbee: кнопка перезапуску",
+    "l_zwave_update_entity": "Z-Wave: оновлення",
+    "l_zwave_restart_entity": "Z-Wave: кнопка перезапуску",
+    "s_general": "Загальне",
+    "s_connection": "З'єднання",
+    "s_firmware": "Прошивка та перезапуск",
+    "o_background": "Тло (праворуч угорі)",
+    "o_inline": "Поруч із заголовком",
+    "not_found": "не знайдено",
+    "unavailable": "недоступно",
+    "installing": "Встановлення …",
+    "update_available": "Доступне оновлення",
+    "update": "Нова",
+    "up_to_date": "Актуально",
+    "restart_title": "Перезапустити {label}",
+    "restart": "Рестарт",
+    "tap_again": "Ще раз",
+    "sent": "Надіслано",
+    "connection": "З'єднання",
+    "mode": "Режим",
+    "channel": "Канал прошивки",
+    "radio": "Протокол",
+    "description": "Огляд SMLIGHT SLZB-MRW10U (з'єднання, прошивка, перезапуск)",
+    "setup": "Виберіть сутності свого пристрою SLZB в налаштуваннях картки."
   }
 };
-const SLZBLang=(hass)=>String(hass?.locale?.language||hass?.language||globalThis.document?.querySelector?.("home-assistant")?.hass?.locale?.language||globalThis.document?.documentElement?.lang||globalThis.navigator?.language||"en").toLowerCase().startsWith("de")?"de":"en";
+const SLZBLang=(hass)=>{const l=String(hass?.locale?.language||hass?.language||globalThis.document?.querySelector?.("home-assistant")?.hass?.locale?.language||globalThis.document?.documentElement?.lang||globalThis.navigator?.language||"en").toLowerCase().split(/[-_]/)[0];return Object.hasOwn(SLZB_I18N,l)?l:"en";};
 const SLZBT=(hass)=>SLZB_I18N[SLZBLang(hass)];
 
 const slzbEsc = (s) =>
@@ -123,6 +326,7 @@ class SlzbCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this._raw = {};
     this._config = { ...SLZB_DEFAULTS };
     this._sig = "";
     this._parts = {};
@@ -130,14 +334,29 @@ class SlzbCard extends HTMLElement {
 
   /* ---------- Home-Assistant-Schnittstelle ---------- */
 
+  // Voreingestellte Entitäten gelten nur, wenn es sie gibt (auch vor dem ersten Zustand, laut Register);
+  // selbst eingetragene immer. Bausteine ohne Entität entfallen.
+  _resolve() {
+    const h = this._hass, r = this._raw, c = { ...SLZB_DEFAULTS, ...r };
+    if (h) {
+      Object.keys(SLZB_DEFAULTS).filter((k) => k.endsWith("_entity") && (r[k] === undefined || r[k] === null)).forEach((k) => {
+        const d = SLZB_DEFAULTS[k];
+        c[k] = h.states?.[d] || h.entities?.[d] ? d : "";
+      });
+    }
+    this._config = c;
+  }
+
   setConfig(config) {
-    this._config = { ...SLZB_DEFAULTS, ...(config || {}) };
+    this._raw = { ...(config || {}) };
+    this._resolve();
     this._sig = "";
     this._update();
   }
 
   set hass(hass) {
     this._hass = hass;
+    this._resolve();
     this._update();
   }
 
@@ -145,8 +364,8 @@ class SlzbCard extends HTMLElement {
     return this._hass;
   }
 
-  static getStubConfig() {
-    return { ...SLZB_DEFAULTS };
+  static getStubConfig(hass) {
+    return Object.fromEntries(Object.entries(SLZB_DEFAULTS).filter(([k, v]) => !k.endsWith("_entity") || hass?.states?.[v]));
   }
 
   static getConfigForm() {
@@ -335,7 +554,7 @@ class SlzbCard extends HTMLElement {
   _fwPart(label, icon, updId) {
     const T = SLZBT(this._hass);
     const up = this._state(updId);
-    let tone = "neutral", status = T.not_found, sub = "", bar = "";
+    let tone = "neutral", status = updId ? T.not_found : "", sub = "", bar = "";
     if (up) {
       const a = up.attributes || {};
       const iv = a.installed_version, lv = a.latest_version;
@@ -361,7 +580,7 @@ class SlzbCard extends HTMLElement {
     }
     return {
       cls: `panel fwmain tone-${tone}`,
-      html: `<span class="chip"><ha-icon icon="${slzbEsc(icon)}"></ha-icon></span><span class="at"><b>${slzbEsc(label)}</b>${sub ? `<small>${slzbEsc(sub)}</small>` : ""}${bar}</span><span class="pill"><i class="dot"></i><b>${slzbEsc(status)}</b></span>`,
+      html: `<span class="chip"><ha-icon icon="${slzbEsc(icon)}"></ha-icon></span><span class="at"><b>${slzbEsc(label)}</b>${sub ? `<small>${slzbEsc(sub)}</small>` : ""}${bar}</span>${status ? `<span class="pill"><i class="dot"></i><b>${slzbEsc(status)}</b></span>` : ""}`,
     };
   }
 
@@ -423,6 +642,7 @@ class SlzbCard extends HTMLElement {
     const show = c.show_image !== false;
 
     const tiles = this._tileDefs()
+      .filter(([key]) => c[key])
       .map(([key]) => {
         const p = parts[`t-${key}`];
         return `<button class="${p.cls}" data-part="t-${key}" data-more="${slzbEsc(c[key])}">${p.html}</button>`;
@@ -430,13 +650,14 @@ class SlzbCard extends HTMLElement {
       .join("");
 
     const fws = this._fwDefs()
+      .filter(([, , , updKey, btnKey]) => c[updKey] || c[btnKey])
       .map(([k, , , updKey, btnKey]) => {
         const p = parts[`f-${k}`], r = parts[`r-${k}`];
-        return `<div class="fw">
+        return `<div class="fw${c[btnKey] ? "" : " solo"}">
           <button class="${p.cls}" data-part="f-${k}" data-more="${slzbEsc(c[updKey])}">${p.html}</button>
-          <button class="panel restart" data-part="r-${k}" data-press="${slzbEsc(c[btnKey])}" ${r.disabled ? "disabled" : ""} title="${slzbEsc(r.title)}">
+          ${c[btnKey] ? `<button class="panel restart" data-part="r-${k}" data-press="${slzbEsc(c[btnKey])}" ${r.disabled ? "disabled" : ""} title="${slzbEsc(r.title)}">
             <ha-icon icon="mdi:restart"></ha-icon><span class="rl">${slzbEsc(T.restart)}</span>
-          </button>
+          </button>` : ""}
         </div>`;
       })
       .join("");
@@ -456,9 +677,10 @@ class SlzbCard extends HTMLElement {
             </div>
             ${show && inline ? `<div class="art">${img}</div>` : ""}
           </div>
-          <section class="tiles">${tiles}</section>
-          <div class="sec"><ha-icon icon="mdi:cog-refresh-outline"></ha-icon><span>${slzbEsc(T.s_firmware)}</span></div>
-          <section class="fws">${fws}</section>
+          ${tiles ? `<section class="tiles">${tiles}</section>` : ""}
+          ${tiles || fws ? "" : `<div class="panel setup">${slzbEsc(T.setup)}</div>`}
+          ${fws ? `<div class="sec"><ha-icon icon="mdi:cog-refresh-outline"></ha-icon><span>${slzbEsc(T.s_firmware)}</span></div>
+          <section class="fws">${fws}</section>` : ""}
         </main>
       </ha-card>`;
 
@@ -502,11 +724,14 @@ class SlzbCard extends HTMLElement {
     if (this._config.confirm_actions !== false && !btn.classList.contains("arm")) {
       btn.classList.add("arm");
       label.textContent = T.tap_again;
+      btn._armed = Date.now();
       clearTimeout(btn._t);
       btn._t = setTimeout(reset, 4000);
       return;
     }
 
+    // Der bestätigende Tipp zählt erst nach einer kurzen Pause, sonst löst ein Doppeltipp sofort aus
+    if (btn.classList.contains("arm") && Date.now() - btn._armed < SLZB_ARM_DELAY) return;
     clearTimeout(btn._t);
     btn.classList.remove("arm");
     btn.classList.add("sent");
@@ -581,6 +806,7 @@ class SlzbCard extends HTMLElement {
       .at { display: grid; gap: .1em; min-width: 0; flex: 1; }
       .at b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .at small { color: var(--mut); font-size: .85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .tile .at small { white-space: normal; }
       .tile.conn .at b { color: var(--t); }
       .tile.tone-neutral .at b { color: var(--mut); font-weight: 400; }
       .tile:active, .fwmain:active, .restart:active { background: var(--fill-hi); transform: scale(.985); }
@@ -594,6 +820,9 @@ class SlzbCard extends HTMLElement {
       /* Firmware-Zeilen */
       .fws { display: grid; gap: .6em; }
       .fw { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6em; }
+      .fw.solo { grid-template-columns: minmax(0, 1fr); }
+      .tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .setup { padding: 1em; color: var(--mut); line-height: 1.4; }
       .fwmain { min-width: 0; min-height: 4.2em; display: flex; align-items: center; gap: .7em; padding: .6em .8em; }
       .fwmain .at { min-width: 3.8em; }
       .pill {
@@ -610,8 +839,9 @@ class SlzbCard extends HTMLElement {
         transition: background .15s, color .15s, border-color .15s;
       }
       .restart .rl { font-size: .8em; font-weight: 600; white-space: nowrap; }
+      .restart.arm .rl { white-space: normal; text-align: center; line-height: 1.15; }
       .restart[disabled] { opacity: .4; pointer-events: none; }
-      .restart.arm { background: color-mix(in srgb, var(--err) 18%, transparent); border-color: var(--err); color: var(--err); }
+      .restart.arm { max-width: 6em; background: color-mix(in srgb, var(--err) 18%, transparent); border-color: var(--err); color: var(--err); }
       .restart.sent { background: color-mix(in srgb, var(--ok) 18%, transparent); border-color: var(--ok); color: var(--ok); }
 
       /* sehr schmal (Klasse setzt _applyTier() mit Hysterese): Pill enger, damit Name und Version lesbar bleiben */

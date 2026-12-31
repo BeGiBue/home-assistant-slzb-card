@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 - 2026-12-31
+
+- Fixed: a quick double tap no longer triggers a restart. The confirming tap only counts after a short pause. / Behoben: Ein schneller Doppeltipp löst keinen Neustart mehr aus. Der bestätigende Tipp zählt erst nach einer kurzen Pause.
+- Changed: values without an entity no longer appear as empty rows or tiles, and new cards only start with entities that exist. Default entities are still used if they exist. Existing cards keep their settings: a tile that only shows "—" disappears when you clear its field in the editor. / Geändert: Werte ohne Entität erscheinen nicht mehr als leere Kacheln, und neue Karten starten nur mit vorhandenen Entitäten. Voreingestellte Entitäten nutzt die Karte weiterhin, wenn es sie gibt. Bestehende Karten behalten ihre Einstellungen: Eine Kachel, die nur „—“ zeigt, verschwindet, wenn du ihr Feld im Editor leerst.
+- New: French, Italian, Portuguese, Spanish and Ukrainian. / Neu: Französisch, Italienisch, Portugiesisch, Spanisch und Ukrainisch.
+
 ## 2.2.1 - 2026-11-20
 
 - Maintenance: test and build tools updated, no functional changes. / Wartung: Test- und Build-Werkzeuge aktualisiert, keine Änderungen an der Funktion.
