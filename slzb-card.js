@@ -217,7 +217,7 @@ const SLZB_I18N={
     "unavailable": "non disponibile",
     "installing": "Installazione …",
     "update_available": "Aggiornamento disponibile",
-    "update": "Aggiorna",
+    "update": "Nuova",
     "up_to_date": "Aggiornato",
     "restart_title": "Riavvia {label}",
     "restart": "Riavvia",
@@ -839,8 +839,9 @@ class SlzbCard extends HTMLElement {
         transition: background .15s, color .15s, border-color .15s;
       }
       .restart .rl { font-size: .8em; font-weight: 600; white-space: nowrap; }
+      .restart.arm .rl { white-space: normal; text-align: center; line-height: 1.15; }
       .restart[disabled] { opacity: .4; pointer-events: none; }
-      .restart.arm { background: color-mix(in srgb, var(--err) 18%, transparent); border-color: var(--err); color: var(--err); }
+      .restart.arm { max-width: 6em; background: color-mix(in srgb, var(--err) 18%, transparent); border-color: var(--err); color: var(--err); }
       .restart.sent { background: color-mix(in srgb, var(--ok) 18%, transparent); border-color: var(--ok); color: var(--ok); }
 
       /* sehr schmal (Klasse setzt _applyTier() mit Hysterese): Pill enger, damit Name und Version lesbar bleiben */
