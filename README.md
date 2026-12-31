@@ -20,7 +20,7 @@ Overview card for the SMLIGHT SLZB-MRW10U (PoE device with Zigbee, Z-Wave and Th
 - Built-in device image or your own image URL
 - Follows light/dark mode and themes. Works on phone, tablet and desktop
 
-The card uses German when Home Assistant is set to German and English otherwise.
+The card follows the language of Home Assistant: English, French, German, Italian, Portuguese, Spanish and Ukrainian. All other languages show English.
 
 ### Requirements
 
@@ -55,7 +55,7 @@ Independent community project with no affiliation to SMLIGHT or Home Assistant. 
 - Eingebettetes Gerätebild oder eigene Bild-URL
 - Passt sich Light-/Dark-Mode und Themes an. Läuft auf Handy, Tablet und Desktop
 
-Ist Home Assistant auf Deutsch eingestellt, erscheint die Karte auf Deutsch. Sonst erscheint sie auf Englisch.
+Die Karte folgt der Sprache von Home Assistant: Deutsch, Englisch, Französisch, Italienisch, Portugiesisch, Spanisch und Ukrainisch. Bei allen anderen Sprachen erscheint sie auf Englisch.
 
 ### Voraussetzungen
 

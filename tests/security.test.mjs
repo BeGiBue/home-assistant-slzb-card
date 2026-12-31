@@ -88,6 +88,9 @@ test("restart confirmation requires a second activation before the service call"
   card._press(button);
   assert.equal(calls.length, 0);
   card._press(button);
+  assert.equal(calls.length, 0, "a double tap must not trigger the restart");
+  button._armed -= 1000;
+  card._press(button);
   assert.equal(calls.length, 1);
   assert.deepEqual([...calls[0].slice(0, 2)], ["button", "press"]);
   assert.equal(calls[0][2].entity_id, "button.slzb_restart");
